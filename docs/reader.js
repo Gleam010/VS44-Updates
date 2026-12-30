@@ -74,7 +74,10 @@ function draw(){
  $('tabs').onclick=()=>{query='';if($('query')){$('query').value='';menu();$('rail').classList.remove('opened');$('toggle').setAttribute('aria-expanded','false')}};
  if(key==='home')home();else topic(item(key));
  const guide=locale?M.enGuide:M.zhGuide;
- $('foot').innerHTML='<span>VS44 &nbsp; / &nbsp; '+T('Ravenfield 单机版','Ravenfield single-player')+'</span>'+jump('terms')+(guide?ext(guide,T('Steam 指南','Steam guide')):'')+ext(M.release,'GitHub Releases');
+ const support='<div class="row" style="flex-basis:100%;justify-content:space-between">'+
+   '<span>'+T('VS44、制作工具和公开接口都免费。喜欢这个项目，欢迎自愿赞助。','VS44, its creator tools and the public API are free. Tips are entirely optional.')+'</span>'+
+   '<div class="action">'+ext('https://ifdian.net/a/Gleam010',T('爱发电','Afdian'))+ext('https://ko-fi.com/gleam010','Ko-fi')+'</div></div>';
+ $('foot').innerHTML='<span>VS44 &nbsp; / &nbsp; '+T('Ravenfield 单机版','Ravenfield single-player')+'</span>'+jump('terms')+(guide?ext(guide,T('Steam 指南','Steam guide')):'')+ext(M.release,'GitHub Releases')+support;
  window.scrollTo(0,0)
 }
 $('dismiss').onclick=()=>$('viewer').close();
