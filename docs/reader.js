@@ -16,7 +16,7 @@ function home(){
 function menu(){
  const nav=$('menu'),q=query.trim().toLowerCase(),pos=nav.scrollTop;
  nav.innerHTML=G.map((titles,g)=>{
- const entries=P.filter(p=>p.g===g&&(!q||JSON.stringify([titles,p.words,p.more,p.id]).toLowerCase().includes(q)));
+ const entries=P.filter(p=>p.g===g&&(!q||JSON.stringify([titles,p.words,p.more,p.id,p.steps]).toLowerCase().includes(q)));
  return !entries.length?'':'<details '+(q||g===item(key).g?'open':'')+'><summary>'+esc(titles[locale])+'</summary>'+entries.map(p=>'<a '+(key===p.id?'class="active" aria-current="page"':'')+' href="'+href(p.id)+'">'+esc(p.words[locale])+'</a>').join('')+'</details>'
  }).join('')||'<p>'+T('没有匹配项，试试“模块”或“更新”。','No results. Try “module” or “update”.')+'</p>';
  nav.scrollTop=pos;
@@ -25,7 +25,7 @@ function menu(){
  if(hit&&!q){const bottom=hit.getBoundingClientRect().bottom-nav.getBoundingClientRect().bottom;if(bottom>0)nav.scrollTop+=bottom+12;const top=hit.getBoundingClientRect().top-nav.getBoundingClientRect().top;if(top<0)nav.scrollTop+=top-12}
 }
 function topic(p){
- const w=p.words,idx=P.indexOf(p),title=w[locale],note=p.pic[0]==='media/select.png'?T('游戏内队伍设置','In-game team configuration'):p.pic[0].endsWith('.jpg')?T('游戏内画面','Gameplay · Chinese HUD'):T('Studio 实拍 · 部分截图来自 515','Studio screenshot · Some screens show 515');
+ const w=p.words,idx=P.indexOf(p),title=w[locale],note=p.pic[0].includes('game-')?T('游戏内实拍','In-game screenshot'):p.pic[0]==='media/select.png'?T('游戏内队伍设置','In-game team configuration'):p.pic[0].endsWith('.jpg')?T('游戏内画面','Gameplay · Chinese HUD'):T('Studio 实拍 · 部分截图来自 515、516','Studio screenshot · Some screens show 515 or 516');
  const instructions=(p.more||[]).map(a=>'<section><h3>'+esc(a[locale])+'</h3><p>'+esc(a[locale+2])+'</p></section>').join('');
  let downloads='';
  if(key==='install'||key==='updates')downloads=ext(M.release,T('查看 GitHub 发布版本','View GitHub releases'));
@@ -40,7 +40,26 @@ function topic(p){
  const url=location.protocol==='file:'?href(key):location.href;
  try{await navigator.clipboard.writeText(url);t.textContent=location.protocol==='file:'?T('已复制章节锚点','Anchor copied'):T('已复制','Copied');setTimeout(()=>t.textContent=msg,1900)}catch{window.prompt(msg,url)}};
  if(p.altpic)for(const mode of ['low','high'])$(mode).onclick=()=>{$('screen').src=mode==='low'?p.pic[locale]:p.altpic;for(const name of ['low','high'])$(name).classList.toggle('active',mode===name)};
- $('open').onclick=$('photo').onclick=()=>{$('zoomname').textContent=title;$('zoom').src=$('screen').src;$('zoom').alt=title;$('zoom').classList.remove('full');$('actual').textContent='1:1';$('dismiss').setAttribute('aria-label',T('关闭','Close'));$('viewer').showModal();$('zoom').parentElement.scrollTo(0,0)};
+ const enlarge=(img,title)=>{$('zoomname').textContent=title;$('zoom').src=img.src;$('zoom').alt=title;$('zoom').classList.remove('full');$('actual').textContent='1:1';$('dismiss').setAttribute('aria-label',T('关闭','Close'));$('viewer').showModal();$('zoom').parentElement.scrollTo(0,0)};
+ $('open').onclick=$('photo').onclick=()=>enlarge($('screen'),title);
+ const hint=document.querySelector('article .hint');
+ if(p.steps?.length){
+  const strip=document.createElement('div');strip.className='steps';
+  p.steps.forEach(([pic,zh,en],i)=>{
+   const btn=document.createElement('button');btn.className='pic';const label=T(zh,en);
+   const img=new Image();img.src=pic;img.alt=label;btn.append(img);
+   btn.onclick=()=>enlarge(img,label);const text=document.createElement('p');text.textContent=(i+1)+'  ·  '+label;
+   const fig=document.createElement('figure');fig.append(text,btn);strip.append(fig);
+  });hint.before(strip);
+ }
+ if(key==='feedback'){
+  const copy=document.createElement('button');copy.className='btn pri';copy.textContent=T('复制模板','Copy template');
+  const box=document.createElement('textarea');box.rows=8;box.setAttribute('aria-label',T('反馈模板','Report template'));
+  box.value=T('Studio / 核心版本　\n游戏版本　\n原包、适配包 ID　\n车型、座位、弹种　\n复现步骤　\n应有表现　\n实际表现　\n出现频率和附件　','Studio / core build  \nGame version  \nOriginal and adapter IDs  \nVehicle, seat, round  \nSteps  \nExpected  \nObserved  \nFrequency and evidence  ');
+  copy.onclick=async()=>{try{await navigator.clipboard.writeText(box.value);copy.textContent=T('已复制','Copied')}catch{box.focus();box.select();copy.textContent=T('按 Ctrl+C','Press Ctrl+C')}};
+  hint.before(box,copy);
+ }
+
 }
 function draw(){
  let [l,k]=location.hash.slice(1).split('/');if(!['zh','en'].includes(l)){try{l=localStorage.getItem('vs44lang')}catch{}if(!l)l=navigator.language.startsWith('zh')?'zh':'en'}

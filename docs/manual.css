@@ -5,3 +5,7 @@
 @media(max-width:390px){#tabs a{font-size:12px}.compare-bottom{font-size:11px}.mini{letter-spacing:0;font-size:10px}.crumb button{font-size:12px}.row{gap:9px}}
 article,.hero>*,.media-box>*{min-width:0;overflow-wrap:anywhere}.crumb,.action,footer{flex-wrap:wrap}.move>a{min-width:0}#split:focus-visible{outline:2px solid var(--mint);outline-offset:-4px}
 .hero h1 em{margin-left:.065em;letter-spacing:-.02em}.brand span{padding-left:.045em}
+
+.steps {margin:18px 0}.steps figure {margin:1rem 0 2.1rem}.steps figure p {color:var(--ink);margin:0 0 12px;line-height:1.6;font-size:1.07rem}
+.steps button {border:1px solid var(--line);border-radius:9px;overflow:hidden}
+article textarea{display:block; box-sizing:border-box;width:100%;margin:16px 0; border-radius:8px; border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;line-height:1.6;padding:18px}
