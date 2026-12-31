@@ -9,6 +9,12 @@ const ext=(url,title)=>'<a target="_blank" rel="noopener noreferrer" href="'+esc
 function home(){
  const shortcuts=[['install',T('第一次安装','First installation'),T('安装核心、选载具与步兵配套','Core, vehicles and infantry add-ons')],['zero',T('遇到问题','Troubleshoot'),T('车型为 0、更新停住、找不到车','Missing models, stalled updates and spawns')],['creators',T('制作配套内容','Create a pack'),T('装甲、模块、弹药和素材接入','Armor, modules, ammunition and assets')]];
  $('app').innerHTML='<div class="hero"><div><div class="eyebrow">RAVENFIELD &nbsp;/&nbsp; '+T('单机版','SINGLE-PLAYER')+'</div><h1>VS<em>44</em></h1><h2>'+T('载具系统与制作手册','Vehicle system & field guide')+'</h2><p>'+T('一发炮弹穿过哪块装甲，又损伤了哪个模块？在游戏里看命中回放，在 Studio 里逐项调整，再到 3D 靶场验证。','Follow a shot through the armor to the modules inside. Review hits in game, edit vehicles in Studio and test your changes on the 3D range.')+'</p><div class="row"><a class="btn pri" href="'+href('install')+'">'+T('开始安装','Get started')+' <i>→</i></a><a class="btn" href="#film" id="filmgo">▷ '+T('实机演示','Watch demo')+' · 0:30</a></div><div class="mini">Windows x64　/　Studio '+esc(M.version)+'　/　'+P.length+' '+T('篇图文','TOPICS')+'</div></div><div class="model"><div class="compare" id="compare"><img src="media/tiger-modules.png" alt="'+T('虎王内部模块','Tiger II internal modules')+'"><img class="layer" src="media/tiger-armor.png" alt="'+T('虎王装甲分区','Tiger II armor zones')+'"><div class="grip" aria-hidden="true">‹›</div><input type="range" min="0" max="100" id="split" value="'+split+'" aria-label="'+T('拖动对比装甲与模块','Compare armor and modules')+'"></div><div class="compare-bottom"><b>'+T('装甲分区','Armor zones')+'</b><button id="reset">'+T('虎王 · 拖动分界线','Tiger II · Drag to compare')+'</button><b>'+T('内部模块','Modules')+'</b></div></div></div><div class="routes">'+shortcuts.map(([id,n,p],i)=>jump(id,'<span class="num">0'+(i+1)+'</span><i>↗</i><b>'+n+'</b><p>'+p+'</p>')).join('')+'</div><section id="film" class="section media-box"><video id="video" controls playsinline preload="none" poster="media/drive.jpg" src="media/overview.mp4" aria-label="'+T('VS44 单机实战演示，无声','VS44 silent gameplay demo')+'"></video><div><h2>'+T('从弹痕到模块受损','From impact to module damage')+'</h2><p>'+T('观察裙甲脱落、车身弹痕和命中回放，再对照驾驶界面上的模块图标。','Watch side skirts detach, inspect impact marks and follow the replay. Compare the result with the module indicators on the driver’s HUD.')+'</p><div class="action">'+jump('replay')+jump('range')+'</div></div></section>';
+ if(item('first-adapter')){
+   const entry=document.createElement('a');
+   entry.className='start-adapter';entry.href=href('first-adapter');
+   entry.textContent=T('没有适配包？自己给载具加配置 →','No adapter? Set up a vehicle yourself →');
+   document.querySelector('.hero .row').after(entry);
+ }
  const move=()=>{split=Number($('split').value);$('compare').style.setProperty('--split',split+'%');$('split').setAttribute('aria-valuetext',T('装甲覆盖画面 ','Armor covers ')+split+'%')};
  $('split').oninput=move;move();$('reset').onclick=()=>{$('split').value=55;move()};
  $('filmgo').onclick=e=>{e.preventDefault();$('film').scrollIntoView({block:'center'});$('video').play().catch(()=>{$('video').focus()})};
@@ -16,7 +22,7 @@ function home(){
 function menu(){
  const nav=$('menu'),q=query.trim().toLowerCase(),pos=nav.scrollTop;
  nav.innerHTML=G.map((titles,g)=>{
- const entries=P.filter(p=>p.g===g&&(!q||JSON.stringify([titles,p.words,p.more,p.id,p.steps]).toLowerCase().includes(q)));
+ const entries=P.filter(p=>p.g===g&&(!q||JSON.stringify([titles,p.words,p.more,p.id,p.steps,p.lessons]).toLowerCase().includes(q)));
  return !entries.length?'':'<details '+(q||g===item(key).g?'open':'')+'><summary>'+esc(titles[locale])+'</summary>'+entries.map(p=>'<a '+(key===p.id?'class="active" aria-current="page"':'')+' href="'+href(p.id)+'">'+esc(p.words[locale])+'</a>').join('')+'</details>'
  }).join('')||'<p>'+T('没有匹配项，试试“模块”或“更新”。','No results. Try “module” or “update”.')+'</p>';
  nav.scrollTop=pos;
@@ -37,7 +43,7 @@ function topic(p){
  $('query').value=query;$('query').oninput=e=>{query=e.target.value;menu()};menu();
  $('toggle').onclick=()=>{const open=$('rail').classList.toggle('opened');$('toggle').setAttribute('aria-expanded',String(open));if(open)$('query').focus()};
  $('share').onclick=async e=>{const t=e.currentTarget,msg=t.textContent;
- const url=location.protocol==='file:'?href(key):location.href;
+ const url=location.protocol==='file:'?location.hash:location.href;
  try{await navigator.clipboard.writeText(url);t.textContent=location.protocol==='file:'?T('已复制章节锚点','Anchor copied'):T('已复制','Copied');setTimeout(()=>t.textContent=msg,1900)}catch{window.prompt(msg,url)}};
  if(p.altpic)for(const mode of ['low','high'])$(mode).onclick=()=>{$('screen').src=mode==='low'?p.pic[locale]:p.altpic;for(const name of ['low','high'])$(name).classList.toggle('active',mode===name)};
  const enlarge=(img,title)=>{$('zoomname').textContent=title;$('zoom').src=img.src;$('zoom').alt=title;$('zoom').classList.remove('full');$('actual').textContent='1:1';$('dismiss').setAttribute('aria-label',T('关闭','Close'));$('viewer').showModal();$('zoom').parentElement.scrollTo(0,0)};
@@ -52,6 +58,7 @@ function topic(p){
    const fig=document.createElement('figure');fig.append(text,btn);strip.append(fig);
   });hint.before(strip);
  }
+ if(p.lessons)walkThrough(p,enlarge,hint);
  if(key==='feedback'){
   const copy=document.createElement('button');copy.className='btn pri';copy.textContent=T('复制模板','Copy template');
   const box=document.createElement('textarea');box.rows=8;box.setAttribute('aria-label',T('反馈模板','Report template'));
@@ -61,6 +68,104 @@ function topic(p){
  }
 
 }
+
+function walkThrough(p, enlarge, hint) {
+  const entries=p.lessons;
+  const index=lessonIndex(p);
+  const current=entries[index], n=index+1;
+  const name=a=>a[locale];
+  const label=T('步骤','Step');
+  const stepLink=i=>href(p.id)+'/'+(i+1);
+  const nav=document.createElement('nav');
+  nav.className='lesson-nav';
+  nav.setAttribute('aria-label',T('给载具加配置的步骤','Vehicle setup steps'));
+  nav.innerHTML=entries.map((entry,i)=>'<a href="'+stepLink(i)+'"'+(i===index?' aria-current="step"':'')+'><span>'+String(i+1).padStart(2,'0')+'</span>'+esc(name(entry.title))+'</a>').join('');
+  const area=document.createElement('section');
+  area.className='lesson';
+  const add=(tag,content,cls,parent=area)=>{
+    const el=document.createElement(tag);
+    if(content)el.textContent=content;
+    if(cls)el.className=cls;
+    parent.append(el);
+    return el;
+  };
+  const header=add('div',null,'lesson-head');
+  add('span',label+' '+n+' / '+entries.length,'',header);
+  const progress=add('progress',null,'',header);
+  progress.max=entries.length;progress.value=n;
+  progress.setAttribute('aria-label',label);
+  add('h2',name(current.name));
+  for(const [kind,zh,en,captionEn] of current.blocks) {
+    const copy=T(zh,en);
+    if(kind==='shot') {
+      const imageLabel=T(en,captionEn);
+      const fig=add('figure',null,'',area);
+      const btn=add('button',null,'pic',fig);
+      const picture=add('img',null,'',btn);
+      picture.alt=imageLabel;
+      picture.loading='lazy';
+      picture.src=zh.startsWith('_')?'media/'+(locale?'en':'zh')+'-'+zh.slice(1)+'.png':zh.startsWith('media/')?zh:'tiger-'+zh+'.jpg';
+      btn.onclick=()=>enlarge(picture,imageLabel);
+      const cap=add('figcaption',null,'',fig);
+      add('span',imageLabel,'',cap);
+      add('button',T('放大','Enlarge')+' ↗','',cap).onclick=btn.onclick;
+    } else if(kind==='source') {
+      const link=add('a',copy+' ↗','lesson-link');
+      link.href='https://steamcommunity.com/sharedfiles/filedetails/?id=3765313618';
+      link.rel='noopener noreferrer';link.target='_blank';
+    } else if(kind==='path') {
+      const box=add('div',null,'lesson-path');
+      const inputLabel=add('label',T('输入工坊原包链接或编号','Original Workshop URL or ID'),'',box);
+      const input=add('input',null,'',box);
+      input.type='text';input.autocomplete='off';input.spellcheck=false;
+      input.value='3765313618';input.id='workshop-id';inputLabel.htmlFor=input.id;
+      const desc=add('p',copy,'',box);
+      const path=add('code',null,'',box);
+      const b=add('button',null,'btn',box); b.type='button';
+      const message=add('small',null,'',box);message.setAttribute('role','status');
+      const refresh=()=>{
+        let item=input.value.trim();
+        if(!/^[1-9]\d{0,19}$/.test(item)) {
+          try {
+            const u=new URL(item);
+            item=(u.protocol==='https:'&&u.hostname==='steamcommunity.com'&&/^\/(?:sharedfiles|workshop)\/filedetails\/?$/.test(u.pathname))?u.searchParams.get('id'):'';
+          }catch{item=''}
+        }
+        const valid=/^[1-9]\d{0,19}$/.test(item||'');
+        input.setAttribute('aria-invalid',String(!valid));
+        if(valid)path.textContent='workshop\\content\\636480\\'+item+'\\';
+        else path.textContent='';
+        path.hidden=desc.hidden=b.hidden=!valid;
+        b.textContent=T('复制相对路径','Copy relative path');
+        message.textContent=valid?T('以安装 Ravenfield 的 Steam 库为准。此工具只拼接路径，不读取电脑文件。','Use the Steam library containing Ravenfield. This helper only builds a path. It does not read your files.'):T('请输入数字编号或原包的 Steam 工坊物品链接。','Enter an item number or its Steam Workshop URL.');
+      };
+      input.oninput=refresh;refresh();
+      b.onclick=async()=>{
+        try{await navigator.clipboard.writeText(path.textContent);b.textContent=T('已复制','Copied')}
+        catch{const r=document.createRange();r.selectNodeContents(path);const sel=getSelection();sel.removeAllRanges();sel.addRange(r);message.textContent=T('已选中路径，按 Ctrl+C 复制。','Path selected. Press Ctrl+C to copy.')}
+      };
+    } else if(kind==='code')add('code',copy,'lesson-file');
+    else add('p',copy,kind==='note'?'lesson-note':'');
+  }
+  const result=add('div',null,'lesson-result');
+  add('b',T('完成标志','Checkpoint'),'',result);
+  add('p',name(current.check),'',result);
+  const controls=add('div',null,'lesson-advance');
+  if(index>0)add('a','← '+name(entries[index-1].title),'btn',controls).href=stepLink(index-1);
+  if(n<entries.length)add('a',T('下一步 · ','Next · ')+name(entries[n].title)+' →','btn pri',controls).href=stepLink(n);
+  else add('a',T('返回第一步','Back to step 1')+' ↑','btn',controls).href=stepLink(0);
+  const figure=document.getElementById('photo').closest('figure');
+  figure.replaceWith(nav,area);
+  if(index===0)nav.before(hint);else hint.remove();
+  const adjacent=document.querySelector('article .move');
+  if(adjacent)adjacent.remove();
+  document.title=name(current.name)+' · '+p.words[locale]+' · VS44';
+}
+function lessonIndex(p) {
+  const i=Number(location.hash.split('/')[2])-1;
+  return Number.isInteger(i)&&i>=0&&i<p.lessons.length?i:0;
+}
+
 function draw(){
  let [l,k]=location.hash.slice(1).split('/');if(!['zh','en'].includes(l)){try{l=localStorage.getItem('vs44lang')}catch{}if(!l)l=navigator.language.startsWith('zh')?'zh':'en'}
  locale=l==='en'?1:0;try{localStorage.setItem('vs44lang',l)}catch{}
@@ -68,7 +173,11 @@ function draw(){
  if(key==='home')query='';
  document.documentElement.lang=T('zh-CN','en');
  document.title=(key==='home'?T('载具系统与制作手册','Vehicle system & field guide'):item(key).words[locale])+' · VS44';
- $('brand').href=href('home');$('zh').href=href(key,0);$('en').href=href(key,1);$('zh').className=T('active','');$('en').className=T('','active');
+ $('brand').href=href('home');$('zh').href=href(key,0);$('en').href=href(key,1);
+ if(item(key)?.lessons){
+   const suffix='/'+(lessonIndex(item(key))+1);
+   $('zh').href+=suffix;$('en').href+=suffix;
+ }$('zh').className=T('active','');$('en').className=T('','active');
  const g=key==='home'?-1:item(key).g,idx=g<0?0:g===3?2:g>=4&&g<=7?3:g===8?4:1;
  $('tabs').innerHTML=[['home',T('主页','Home')],['install',T('玩家指南','Players')],['zero',T('排错','Help')],['creators',T('制作者','Creators')],['changes',T('版本','Releases')]].map(([k,t],i)=>'<a href="'+href(k)+'" '+(idx===i?'class="active"':'')+'>'+t+'</a>').join('');
  $('tabs').onclick=()=>{query='';if($('query')){$('query').value='';menu();$('rail').classList.remove('opened');$('toggle').setAttribute('aria-expanded','false')}};
