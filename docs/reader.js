@@ -7,7 +7,7 @@ const item=id=>P.find(s=>s.id===id);
 const jump=(id,title)=>'<a href="'+href(id)+'">'+(title||esc(item(id).words[locale]))+'</a>';
 const ext=(url,title)=>'<a target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">'+title+' ↗</a>';
 function home(){
- const shortcuts=[['install',T('第一次安装','First installation'),T('安装核心、选载具与步兵配套','Core, vehicles and infantry add-ons')],['zero',T('遇到问题','Troubleshoot'),T('车型为 0、更新停住、找不到车','Missing models, stalled updates and spawns')],['creators',T('制作配套内容','Create a pack'),T('装甲、模块、弹药和素材接入','Armor, modules, ammunition and assets')]];
+ const shortcuts=[['install',T('第一次安装','First installation'),T('安装核心、选载具与步兵配套','Core, vehicles and infantry add-ons')],['zero',T('遇到问题','Troubleshoot'),T('车型为 0、更新停住、找不到车','Missing models, stalled updates and spawns')],['creators',T('载具接入指南','Vehicle integration'),T('装甲、模块、弹药和素材接入','Armor, modules, ammunition and assets')]];
  $('app').innerHTML='<div class="hero"><div><div class="eyebrow">RAVENFIELD &nbsp;/&nbsp; '+T('单机版','SINGLE-PLAYER')+'</div><h1>VS<em>44</em></h1><h2>'+T('载具系统与制作手册','Vehicle system & field guide')+'</h2><p>'+T('一发炮弹穿过哪块装甲，又损伤了哪个模块？在游戏里看命中回放，在 Studio 里逐项调整，再到 3D 靶场验证。','Follow a shot through the armor to the modules inside. Review hits in game, edit vehicles in Studio and test your changes on the 3D range.')+'</p><div class="row"><a class="btn pri" href="'+href('install')+'">'+T('开始安装','Get started')+' <i>→</i></a><a class="btn" href="#film" id="filmgo">▷ '+T('实机演示','Watch demo')+' · 0:30</a></div><div class="mini">Windows x64　/　VS44 Studio　/　'+P.length+' '+T('篇图文','TOPICS')+'</div></div><div class="model"><div class="compare" id="compare"><img src="media/tiger-modules.png" alt="'+T('虎王内部模块','Tiger II internal modules')+'"><img class="layer" src="media/tiger-armor.png" alt="'+T('虎王装甲分区','Tiger II armor zones')+'"><div class="grip" aria-hidden="true">‹›</div><input type="range" min="0" max="100" id="split" value="'+split+'" aria-label="'+T('拖动对比装甲与模块','Compare armor and modules')+'"></div><div class="compare-bottom"><b>'+T('装甲分区','Armor zones')+'</b><button id="reset">'+T('虎王 · 拖动分界线','Tiger II · Drag to compare')+'</button><b>'+T('内部模块','Modules')+'</b></div></div></div><div class="routes">'+shortcuts.map(([id,n,p],i)=>jump(id,'<span class="num">0'+(i+1)+'</span><i>↗</i><b>'+n+'</b><p>'+p+'</p>')).join('')+'</div><section id="film" class="section media-box"><video id="video" controls playsinline preload="none" poster="media/drive.jpg" src="media/overview.mp4" aria-label="'+T('VS44 单机实战演示，无声','VS44 silent gameplay demo')+'"></video><div><h2>'+T('从弹痕到模块受损','From impact to module damage')+'</h2><p>'+T('观察裙甲脱落、车身弹痕和命中回放，再对照驾驶界面上的模块图标。','Watch side skirts detach, inspect impact marks and follow the replay. Compare the result with the module indicators on the driver’s HUD.')+'</p><div class="action">'+jump('replay')+jump('range')+'</div></div></section>';
  if(item('first-adapter')){
    const entry=document.createElement('a');
@@ -38,6 +38,7 @@ function topic(p){
  if(['creators','native','assets','reference','changes'].includes(key))downloads+=ext(M.creators,T('下载开发者包','Download creator tools')+' · VS44-Creators.zip')+ext(M.release+'/tag/creators',T('工具发布页','Creator tools release'));
  if(key==='packs'&&M.collection)downloads=ext(M.collection,T('载具与适配包合集','Vehicle collection'));
  if(p.items)downloads=p.items.map(([id,n])=>ext('https://steamcommunity.com/sharedfiles/filedetails/?id='+encodeURIComponent(id),esc(n))).join('');
+ if(['install','packs','addons','remove','uninstall','updates','first-adapter'].includes(key)) downloads='<a href="'+T('previews-zh.html','previews-en.html')+'">'+T('技术预览包 · 下载与卸载图解','Technical previews · Download and remove')+' ↗</a>'+downloads;
  if(key==='startup')downloads=ext('https://developer.microsoft.com/microsoft-edge/webview2/','WebView2')+ext('https://dotnet.microsoft.com/download/dotnet-framework/net48','.NET 4.8')+ext('https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.3','BepInEx 5.4.23.3');
  const prev=P[idx-1],next=P[idx+1];
  $('app').innerHTML='<div class="layout"><aside class="rail" id="rail"><input id="query" type="search" autocomplete="off" aria-label="'+T('搜索','Search')+'" placeholder="'+T('搜索 '+P.length+' 个主题…','Search '+P.length+' topics…')+'"><nav class="toc" id="menu"></nav></aside><article><div class="crumb"><button class="mobile" aria-controls="rail" aria-expanded="false" id="toggle">☰ '+T('目录','Topics')+'</button>'+jump('home','VS44')+'<small>/</small>'+esc(G[p.g][locale])+'<button id="share">'+T('复制链接','Copy link')+'</button></div><h1>'+esc(title)+'</h1>'+(instructions?'<div class="notes">'+instructions+'</div>':'')+'<p class="lead">'+esc(w[locale+2])+'</p>'+(downloads?'<div class="action">'+downloads+'</div>':'')+(p.altpic?'<div class="alt"><button id="low" class="active">'+T('低倍','Low power')+'</button><button id="high">'+T('高倍','High power')+'</button></div>':'')+'<figure><button id="photo" class="pic '+key+'"><img src="'+esc(p.pic[locale])+'" id="screen" alt="'+esc(title)+'"></button><figcaption><span>'+note+'</span><button id="open">'+T('放大原图','Enlarge')+' ↗</button></figcaption></figure><p class="hint">'+esc(w[locale+4])+'</p>'+(p.links.length?'<div class="see">'+T('相关主题','Related topics')+'</div><div class="action">'+p.links.map(k=>jump(k)).join('')+'</div>':'')+'<div class="move">'+(prev?jump(prev.id,'<span>← '+T('上一篇','Previous')+'</span>'+esc(prev.words[locale])):'<div></div>')+(next?jump(next.id,'<span>'+T('下一篇','Next')+' →</span>'+esc(next.words[locale])):jump('home',T('返回首页','Home')+' ↑'))+'</div></article></div>';
@@ -138,7 +139,7 @@ function walkThrough(p, enlarge, hint) {
         else path.textContent='';
         path.hidden=desc.hidden=b.hidden=!valid;
         b.textContent=T('复制相对路径','Copy relative path');
-        message.textContent=valid?T('以安装 Ravenfield 的 Steam 库为准。此工具只拼接路径，不读取电脑文件。','Use the Steam library containing Ravenfield. This helper only builds a path. It does not read your files.'):T('请输入数字编号或原包的 Steam 工坊物品链接。','Enter an item number or its Steam Workshop URL.');
+        message.textContent=valid?T('请选择 Steam 下载该物品的库。此工具只拼接路径，不读取电脑文件。','Use the Steam library containing the downloaded item. This helper only builds a path. It does not read your files.'):T('请输入数字编号或原包的 Steam 工坊物品链接。','Enter an item number or its Steam Workshop URL.');
       };
       input.oninput=refresh;refresh();
       b.onclick=async()=>{
@@ -182,12 +183,12 @@ function draw(){
  const g=key==='home'?-1:item(key).g,idx=g<0?0:g===3?2:g>=4&&g<=7?3:g===8?4:1;
  $('tabs').innerHTML=[['home',T('主页','Home')],['install',T('玩家指南','Players')],['zero',T('排错','Help')],['creators',T('制作者','Creators')],['changes',T('版本','Releases')]].map(([k,t],i)=>'<a href="'+href(k)+'" '+(idx===i?'class="active"':'')+'>'+t+'</a>').join('');
  $('tabs').onclick=()=>{query='';if($('query')){$('query').value='';menu();$('rail').classList.remove('opened');$('toggle').setAttribute('aria-expanded','false')}};
- if(key==='home')home();else topic(item(key));
+ if(key==='home')home();else if(!(key==='creators' && window.renderVS44Integration && window.renderVS44Integration())) topic(item(key));
  const guide=locale?M.enGuide:M.zhGuide;
  const support='<div class="row" style="flex-basis:100%;justify-content:space-between">'+
    '<span>'+T('VS44、制作工具和公开接口都免费。喜欢这个项目，欢迎自愿赞助。','VS44, its creator tools and the public API are free. Tips are entirely optional.')+'</span>'+
    '<div class="action">'+ext('https://ifdian.net/a/Gleam010',T('爱发电','Afdian'))+ext('https://ko-fi.com/gleam010','Ko-fi')+'</div></div>';
- $('foot').innerHTML='<span>VS44 &nbsp; / &nbsp; '+T('Ravenfield 单机版','Ravenfield single-player')+'</span>'+jump('terms')+(guide?ext(guide,T('Steam 指南','Steam guide')):'')+ext(M.release,'GitHub Releases')+support;
+ $('foot').innerHTML='<span>VS44 &nbsp; / &nbsp; '+T('Ravenfield 单机版','Ravenfield single-player')+'</span>'+jump('terms')+(guide?ext(guide,T('Steam 指南','Steam guide')):'')+ext(M.release,'GitHub Releases')+ext(M.studio,T('源码 · VS44-Source.zip','Source · VS44-Source.zip'))+support;
  window.scrollTo(0,0)
 }
 $('dismiss').onclick=()=>$('viewer').close();

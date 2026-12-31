@@ -1,0 +1,73 @@
+VS44 Studio    |    第三方组件    /    Third-party components
+
+随 Studio 提供    /    Included with Studio
+
+Three.js r149
+  tools/three.min.js
+  Copyright 2010-2023 Three.js Authors
+  MIT license and copyright notice in tools/THREE-LICENSE.txt
+  https://github.com/mrdoob/three.js/tree/r149
+
+  Three.js r149 includes a port of Mapbox Earcut v2.2.4.
+  Copyright (c) 2016, Mapbox
+  ISC license and copyright notice in tools/EARCUT-LICENSE.txt
+  https://github.com/mapbox/earcut/tree/v2.2.4
+
+  Three.js credits the triangle closest-point algorithm to Christer Ericson,
+  Real-Time Collision Detection, section 5.1.5, Morgan Kaufmann, © 2005 Elsevier Inc.
+
+Microsoft Edge WebView2 SDK 1.0.2903.40
+  tools/vehicle_workbench/desktop/Microsoft.Web.WebView2.Core.dll
+  tools/vehicle_workbench/desktop/Microsoft.Web.WebView2.WinForms.dll
+  tools/vehicle_workbench/desktop/WebView2Loader.dll
+  License and third-party notices, including Antlr3.Runtime 3.5.2-rc1
+  and StringTemplate4 4.0.9-rc1, are in the same folder
+  tools/vehicle_workbench/desktop/LICENSE.txt
+  tools/vehicle_workbench/desktop/NOTICE.txt
+  https://www.nuget.org/packages/Microsoft.Web.WebView2/1.0.2903.40/License
+
+保留上述许可及声明全文。此处提及微软和贡献者仅用于标注来源。
+Keep the complete licenses and notices with the files. No endorsement by
+Microsoft or its contributors is implied.
+
+离线组件 / Bundled offline components
+
+Studio includes a private CPython 3.12.14 x64 runtime. Its original license,
+including PSF and third-party notices, is in Runtime/Studio-runtime.zip at
+LICENSE.txt. Tcl/Tk notices are also retained under tcl. Development tools,
+pip, external user packages and demos are excluded. The adjacent
+Runtime/Components.json identifies the 11 packaged wheels, digests and their
+original notices under Lib/site-packages. Their own licenses continue to apply.
+UnityPy is used for model data. Optional audio extraction with fmod-toolkit,
+pyfmodex and FMOD is excluded. In-game playback uses Ravenfield's own environment.
+
+包内含独立的 CPython 3.12.14 x64、Tcl/Tk 与 11 项固定版本组件。许可原文随
+Runtime/Studio-runtime.zip 一并提供。版本与许可路径见 Runtime/Components.json。
+未包含个人环境、pip、开发工具和 FMOD 音频提取依赖。游戏内播放使用游戏环境。
+
+外部前置 / External prerequisites
+Windows x64, .NET Framework 4.8, Edge WebView2 Runtime, Ravenfield and
+compatible BepInEx 5. No game files, Workshop bundles or private test items are included.
+游戏、工坊订阅及私测物品均不随工具分发。
+
+
+Optional Workshop originals / 可选工坊原作
+
+- [LeMieux's Gore 2](https://steamcommunity.com/sharedfiles/filedetails/?id=3103402699) — GalaxyHighMarshal & LeMew
+  启用肢解适配须加载原作。菜单图、部件网格、材质与血液纹理由游戏从原作读取。
+  The adapter needs the loaded original for its menu image, meshes, materials and blood texture.
+- [The WW2 Collection](https://steamcommunity.com/sharedfiles/filedetails/?id=1418651185) — Mellamomellamo and contributors / 完整署名见原作页面
+  步兵装备需原作。VS44 提供武器名称映射、编制和参数表，模型与声音由原作提供。
+  The original supplies weapons and sounds. VS44 includes equipment mappings, squad settings and tuning data.
+- [WW2 Skins](https://steamcommunity.com/sharedfiles/filedetails/?id=3302243805) / [IJA Southern Army](https://steamcommunity.com/sharedfiles/filedetails/?id=3701025312) — authors listed on each Workshop page / 作者见各原作页面
+  换肤须加载对应原包，VS44 读取当前角色的网格和材质。
+  Skin integration requires the matching pack and uses the current character mesh and materials.
+- [Minimap Blip Scaler](https://steamcommunity.com/sharedfiles/filedetails/?id=3486745156) — authors listed on the Workshop page / 作者见原作页面
+  图标缩放由原作提供。VS44 的战术符号可单独使用。
+  The optional mod provides scaling. VS44 tactical symbols work independently.
+
+Implementation references / 实现参考
+
+- [Vehicle Combat Overhaul](https://steamcommunity.com/sharedfiles/filedetails/?id=3794033690) — jellobeans
+  早期击毁处理曾参考 Vehicle Overkill Detonation 的调用顺序。524 重写了击毁处理，残骸爆炸由游戏调度。旧模块的 vco_ 名称仍可读取。
+  Earlier builds used a destruction sequence based on Vehicle Overkill Detonation. Version 524 delegates wreck explosion timing to Ravenfield and retains support for legacy vco_ names.
